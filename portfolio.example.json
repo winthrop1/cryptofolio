@@ -1,0 +1,22 @@
+{
+  "holdings": [
+    {
+      "coin_id": "bitcoin",
+      "symbol": "BTC",
+      "amount": 0.001,
+      "purchase_price_usd": 40000
+    },
+    {
+      "coin_id": "ethereum",
+      "symbol": "ETH",
+      "amount": 0.05,
+      "purchase_price_usd": 2500
+    },
+    {
+      "coin_id": "cardano",
+      "symbol": "ADA",
+      "amount": 100,
+      "purchase_price_usd": 0.45
+    }
+  ]
+}
