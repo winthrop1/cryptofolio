@@ -1,0 +1,33 @@
+[project]
+name = "cryptofolio"
+version = "1.0.0"
+description = "Real-time cryptocurrency portfolio tracker with CoinGecko API"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+keywords = ["cryptocurrency", "portfolio", "tracker", "bitcoin", "ethereum", "finance", "cryptofolio"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    "requests>=2.31.0",
+    "pandas>=2.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/yourusername/cryptofolio"
+Repository = "https://github.com/yourusername/cryptofolio"
+Issues = "https://github.com/yourusername/cryptofolio/issues"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
