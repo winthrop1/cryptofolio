@@ -1,4 +1,4 @@
-# Contributing to Crypto Portfolio Tracker
+# Contributing to CryptoFolio
 
 Thank you for your interest in contributing! This document provides guidelines for contributing to this project.
 
@@ -6,8 +6,8 @@ Thank you for your interest in contributing! This document provides guidelines f
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/crypto-portfolio-tracker.git
-   cd crypto-portfolio-tracker
+   git clone https://github.com/winthrop1/cryptofolio.git
+   cd cryptofolio
    ```
 
 2. **Create a virtual environment** (recommended)

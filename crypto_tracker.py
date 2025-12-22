@@ -10,10 +10,16 @@ import logging
 import os
 import sys
 import time
+from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Any
 
 import pandas as pd
 import requests
+
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
 
 
 # Default configuration
@@ -22,6 +28,24 @@ DEFAULT_CONFIG = {
     "timeout": 10,
     "max_retries": 3,
 }
+
+
+def get_version() -> str:
+    """Read version from pyproject.toml"""
+    try:
+        # Try to find pyproject.toml relative to this script
+        script_dir = Path(__file__).parent
+        pyproject_path = script_dir / "pyproject.toml"
+
+        if pyproject_path.exists():
+            with open(pyproject_path, "rb") as f:
+                data = tomllib.load(f)
+                return data.get("project", {}).get("version", "1.0.1")
+    except Exception:
+        pass
+
+    # Fallback version if can't read from pyproject.toml
+    return "1.0.1"
 
 
 def setup_logging(verbose: bool = False) -> None:
@@ -79,7 +103,20 @@ class CryptoTracker:
                 if field not in holding:
                     errors.append(f"Holding {idx}: missing '{field}'")
 
-            # Validate types and values
+            # Validate string fields
+            if "coin_id" in holding:
+                if not isinstance(holding["coin_id"], str):
+                    errors.append(f"Holding {idx}: coin_id must be a string")
+                elif not holding["coin_id"].strip():
+                    errors.append(f"Holding {idx}: coin_id cannot be empty")
+
+            if "symbol" in holding:
+                if not isinstance(holding["symbol"], str):
+                    errors.append(f"Holding {idx}: symbol must be a string")
+                elif not holding["symbol"].strip():
+                    errors.append(f"Holding {idx}: symbol cannot be empty")
+
+            # Validate numeric fields
             if "amount" in holding:
                 if not isinstance(holding["amount"], (int, float)):
                     errors.append(f"Holding {idx}: amount must be numeric")
@@ -114,9 +151,10 @@ class CryptoTracker:
 
         except FileNotFoundError:
             self.logger.error(f"Portfolio file not found: {self.portfolio_file}")
-            print(f"\nTip: Copy portfolio.example.json to {self.portfolio_file}")
+            print(f"\nError: {self.portfolio_file} not found")
+            print(f"Tip: Copy portfolio.example.json to {self.portfolio_file}")
             print("Then edit it with your cryptocurrency holdings.\n")
-            return {"holdings": []}
+            sys.exit(1)
 
         except json.JSONDecodeError as e:
             self.logger.error(f"Invalid JSON in {self.portfolio_file}: {e}")
@@ -256,31 +294,44 @@ class CryptoTracker:
 
             current_price = current_prices.get(coin_id)
 
-            if current_price is None:
-                self.logger.warning(f"Could not fetch price for {symbol}")
-                current_price = 0
-
             # Calculate values
             initial_value = amount * purchase_price
-            current_value = amount * current_price
-            profit_loss = current_value - initial_value
-            profit_loss_pct = (
-                (profit_loss / initial_value * 100) if initial_value > 0 else 0
-            )
 
-            total_initial += initial_value
-            total_current += current_value
+            if current_price is None:
+                self.logger.warning(f"Could not fetch price for {symbol}")
+                # Display N/A for unavailable prices
+                current_price_display = "N/A"
+                current_value_display = "N/A"
+                profit_loss_display = "N/A"
+                profit_loss_pct_display = "N/A"
+                # Don't add to totals if price unavailable
+            else:
+                current_value = amount * current_price
+                profit_loss = current_value - initial_value
+
+                if initial_value > 0:
+                    profit_loss_pct = (profit_loss / initial_value * 100)
+                    profit_loss_pct_display = f"{profit_loss_pct:,.2f}%"
+                else:
+                    profit_loss_pct_display = "N/A"
+
+                current_price_display = f"${current_price:,.2f}"
+                current_value_display = f"${current_value:,.2f}"
+                profit_loss_display = f"${profit_loss:,.2f}"
+
+                total_initial += initial_value
+                total_current += current_value
 
             portfolio_rows.append(
                 {
                     "Symbol": symbol,
                     "Amount": amount,
                     "Purchase Price": f"${purchase_price:,.2f}",
-                    "Current Price": f"${current_price:,.2f}",
+                    "Current Price": current_price_display,
                     "Initial Value": f"${initial_value:,.2f}",
-                    "Current Value": f"${current_value:,.2f}",
-                    "Profit/Loss": f"${profit_loss:,.2f}",
-                    "Return %": f"{profit_loss_pct:,.2f}%",
+                    "Current Value": current_value_display,
+                    "Profit/Loss": profit_loss_display,
+                    "Return %": profit_loss_pct_display,
                 }
             )
 
@@ -321,18 +372,62 @@ class CryptoTracker:
             print("=" * 80 + "\n")
 
     def export_to_csv(self, output_file: str) -> None:
-        """Export portfolio data to CSV file."""
-        df, _ = self.calculate_portfolio_value()
+        """Export portfolio data to CSV file with clean numeric values."""
+        holdings = self.portfolio_data.get("holdings", [])
 
-        if not df.empty:
-            # Create a clean version for CSV (remove formatting)
-            df_export = df.copy()
-            df_export.to_csv(output_file, index=False)
-            print(f"\nPortfolio exported to {output_file}")
-            self.logger.info(f"Portfolio exported to {output_file}")
-        else:
+        if not holdings:
             self.logger.warning("No data to export")
             print("No data to export.")
+            return
+
+        # Get all coin IDs
+        coin_ids = [holding["coin_id"] for holding in holdings]
+
+        # Fetch current prices
+        current_prices = self.fetch_current_prices(coin_ids)
+
+        # Calculate metrics for each holding with clean numeric values
+        portfolio_rows = []
+
+        for holding in holdings:
+            coin_id = holding["coin_id"]
+            symbol = holding["symbol"]
+            amount = holding["amount"]
+            purchase_price = holding["purchase_price_usd"]
+
+            current_price = current_prices.get(coin_id)
+
+            if current_price is None:
+                # Use None for unavailable prices in CSV
+                current_value = None
+                profit_loss = None
+                profit_loss_pct = None
+            else:
+                # Calculate values
+                initial_value = amount * purchase_price
+                current_value = amount * current_price
+                profit_loss = current_value - initial_value
+                profit_loss_pct = (
+                    (profit_loss / initial_value * 100) if initial_value > 0 else None
+                )
+
+            portfolio_rows.append(
+                {
+                    "Symbol": symbol,
+                    "Amount": amount,
+                    "Purchase Price": purchase_price,
+                    "Current Price": current_price,
+                    "Initial Value": amount * purchase_price,
+                    "Current Value": current_value,
+                    "Profit/Loss": profit_loss,
+                    "Return %": profit_loss_pct,
+                }
+            )
+
+        df_export = pd.DataFrame(portfolio_rows)
+        df_export.to_csv(output_file, index=False)
+        print(f"\nPortfolio exported to {output_file}")
+        self.logger.info(f"Portfolio exported to {output_file}")
 
 
 def main():
@@ -358,7 +453,7 @@ def main():
 
     parser.add_argument("--csv", metavar="OUTPUT", help="Export portfolio to CSV file")
 
-    parser.add_argument("--version", action="version", version="1.0.0")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {get_version()}")
 
     args = parser.parse_args()
 

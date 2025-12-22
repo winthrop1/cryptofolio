@@ -278,6 +278,28 @@ Configure the tracker using environment variables for flexibility and security.
 | `PORTFOLIO_FILE` | Default portfolio file path | `portfolio.json` | `~/crypto/holdings.json` |
 | `COINGECKO_BASE_URL` | CoinGecko API base URL | `https://api.coingecko.com/api/v3` | Custom API endpoint |
 
+### Advanced Configuration
+
+The tracker includes built-in timeout and retry settings that can be modified in the code:
+
+**Default Configuration** (in `crypto_tracker.py`):
+```python
+DEFAULT_CONFIG = {
+    "api_url": "https://api.coingecko.com/api/v3",
+    "timeout": 10,        # API request timeout in seconds
+    "max_retries": 3,     # Maximum retry attempts for failed requests
+}
+```
+
+**Retry Behavior:**
+- **Timeout errors**: Retries with exponential backoff (1s, 2s, 4s)
+- **Rate limit (429)**: Waits 60 seconds before retry
+- **Server errors (5xx)**: Retries with exponential backoff
+- **Client errors (4xx)**: Fails immediately without retry
+- **Connection errors**: Fails immediately without retry
+
+To customize these values, modify the `DEFAULT_CONFIG` dictionary in `crypto_tracker.py`.
+
 ### Using Environment Variables
 
 **macOS/Linux:**

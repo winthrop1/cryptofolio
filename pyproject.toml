@@ -1,6 +1,6 @@
 [project]
 name = "cryptofolio"
-version = "1.0.0"
+version = "1.0.1"
 description = "Real-time cryptocurrency portfolio tracker with CoinGecko API"
 readme = "README.md"
 requires-python = ">=3.8"
@@ -19,14 +19,16 @@ classifiers = [
 ]
 
 dependencies = [
-    "requests>=2.31.0",
-    "pandas>=2.0.0",
+    "requests==2.31.0",
+    "pandas==2.2.0",
+    "pyarrow>=15.0.0",
+    "tomli==2.0.1; python_version < '3.11'",
 ]
 
 [project.urls]
-Homepage = "https://github.com/yourusername/cryptofolio"
-Repository = "https://github.com/yourusername/cryptofolio"
-Issues = "https://github.com/yourusername/cryptofolio/issues"
+Homepage = "https://github.com/winthrop1/cryptofolio"
+Repository = "https://github.com/winthrop1/cryptofolio"
+Issues = "https://github.com/winthrop1/cryptofolio/issues"
 
 [build-system]
 requires = ["setuptools>=61.0"]

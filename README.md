@@ -33,23 +33,30 @@ This tool helps you track your cryptocurrency investments by:
 - **Libraries**:
   - `requests` - HTTP requests to CoinGecko API
   - `pandas` - Data manipulation and display
+  - `pyarrow` - Enhanced pandas performance and future compatibility
 
 ## Project Structure
 
 ```
-crypto-tracker/
-├── crypto_tracker.py    # Main script
-├── portfolio.json       # Portfolio data (editable)
-├── requirements.txt     # Python dependencies
-├── README.md           # Project overview
-└── USAGE.md            # Usage instructions
+cryptofolio/
+├── crypto_tracker.py        # Main script
+├── portfolio.json           # Portfolio data (gitignored)
+├── portfolio.example.json   # Example portfolio template
+├── requirements.txt         # Python dependencies (pinned versions)
+├── pyproject.toml          # Modern Python packaging configuration
+├── README.md               # Project overview
+├── USAGE.md                # Detailed usage instructions
+├── CHANGELOG.md            # Version history
+├── CONTRIBUTING.md         # Contribution guidelines
+├── LICENSE                 # MIT License
+└── .gitignore              # Git ignore rules
 ```
 
 ## Quick Start
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/yourusername/cryptofolio.git
+   git clone https://github.com/winthrop1/cryptofolio.git
    cd cryptofolio
    ```
 
