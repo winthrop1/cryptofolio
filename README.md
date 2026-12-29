@@ -1,9 +1,11 @@
-# CryptoFolio - Personal Crypto Portfolio Tracker
+# cryptofolio
+
+A command-line tool that tracks a crypto portfolio: live CoinGecko prices, profit and loss for each coin, and CSV export.
+
+Run it: `pip install -r requirements.txt`, copy `portfolio.example.json` to `portfolio.json`, then `python crypto_tracker.py`.
 
 ![Python 3.8+](https://img.shields.io/badge/python-3.8%20|%203.9%20|%203.10%20|%203.11%20|%203.12-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
-
-A Python-based cryptocurrency portfolio tracker that fetches live token prices via CoinGecko API and calculates portfolio returns.
 
 ## Overview
 
